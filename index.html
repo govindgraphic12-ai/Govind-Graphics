@@ -62,22 +62,22 @@ h1{
 .hero p{margin-top:1.1rem;font-size:1.08rem;color:var(--muted)}
 
 .stage{
-  position:relative;height:470px;perspective:1200px;
+  position:relative;height:480px;perspective:1250px;
   user-select:none;cursor:grab;touch-action:none;
   display:grid;place-items:center;
 }
 .stage:active{cursor:grabbing}
 .stage-glow{
-  position:absolute;width:430px;height:430px;border-radius:50%;
-  background:radial-gradient(circle, rgba(47,216,245,.34) 0%, rgba(141,107,255,.16) 45%, transparent 72%);
+  position:absolute;width:440px;height:440px;border-radius:50%;
+  background:radial-gradient(circle, rgba(47,216,245,.32) 0%, rgba(141,107,255,.15) 48%, transparent 72%);
   filter:blur(26px);pointer-events:none;
 }
 .scene{
-  position:relative;width:320px;height:360px;
+  position:relative;width:340px;height:380px;
   transform-style:preserve-3d;
 }
 .float{
-  position:absolute;left:50%;top:36%;
+  position:absolute;left:50%;top:37%;
   transform-style:preserve-3d;
   animation:float 5.2s ease-in-out infinite;
 }
@@ -86,15 +86,16 @@ h1{
   position:absolute;background-size:100% 100%!important;
   backface-visibility:hidden;
 }
+/* Horizontal glass slab under the shoebox */
 .plate{
-  position:absolute;left:50%;top:79%;
+  position:absolute;left:50%;top:81%;
   transform-style:preserve-3d;
-  transform:translate(-50%,-50%) rotateX(62deg) rotateZ(45deg);
+  transform:translate(-50%,-50%) rotateX(74deg) rotateZ(35deg);
 }
 .plate .face{
-  background:rgba(47,216,245,.16);
-  border:1.5px solid rgba(155,242,255,.78);
-  box-shadow:0 0 28px rgba(47,216,245,.32), inset 0 0 24px rgba(47,216,245,.28);
+  background:linear-gradient(135deg, rgba(130,235,255,.26), rgba(47,216,245,.11));
+  border:1.5px solid rgba(175,246,255,.82);
+  box-shadow:0 0 28px rgba(47,216,245,.28), inset 0 0 22px rgba(47,216,245,.22);
 }
 @keyframes float{50%{translate:0 -12px}}
 
@@ -236,124 +237,194 @@ dialog p{margin:.65rem 0 1.25rem;color:var(--muted)}
 <script>
 const $ = id => document.getElementById(id);
 
-function drawGGMark(ctx, cx, cy, s, color = '#eef1f6') {
+function drawGGLogo(ctx, cx, cy, scale, color = '#e9edf4') {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.scale(s, s);
+  ctx.scale(scale, scale);
   ctx.strokeStyle = color;
-  ctx.lineWidth = 7;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 7.5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(-13, 0, 20, 0.5, Math.PI * 1.78);
+  ctx.arc(-14, 0, 21, 0.55, Math.PI * 1.82);
   ctx.lineTo(-4, 0);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(13, 0, 20, Math.PI + 0.5, Math.PI * 2.78);
+  ctx.arc(14, 0, 21, Math.PI + 0.55, Math.PI * 2.82);
   ctx.lineTo(4, 0);
   ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(6, -10); ctx.lineTo(24, -4); ctx.lineTo(12, 8);
+  ctx.closePath(); ctx.fill();
   ctx.restore();
 }
 
-function drawGeoTex(ctx, w, h) {
-  ctx.fillStyle = '#202226';
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(220,224,232,.33)';
-  ctx.lineWidth = 1.6;
-  const step = 96;
-  for (let y = 0; y < h + step; y += step) {
-    for (let x = 0; x < w + step; x += step) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(Math.PI / 4);
-      ctx.strokeRect(-30, -30, 60, 60);
-      ctx.strokeRect(-20, -20, 40, 40);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.moveTo(x - step / 2, y); ctx.lineTo(x + step / 2, y);
-      ctx.moveTo(x, y - step / 2); ctx.lineTo(x, y + step / 2);
-      ctx.stroke();
-      drawGGMark(ctx, x, y, .26, 'rgba(220,224,232,.42)');
-    }
-  }
-}
-
-function makeLidTop() {
-  const c = document.createElement('canvas');
-  c.width = 768; c.height = 512;
-  const ctx = c.getContext('2d');
-  drawGeoTex(ctx, c.width, c.height);
-
-  ctx.fillStyle = '#202226';
-  ctx.beginPath();
-  ctx.ellipse(c.width / 2, c.height / 2, 168, 92, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(235,238,245,.55)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  drawGGMark(ctx, c.width / 2, c.height / 2 - 14, 1.38, '#f1f3f8');
-  ctx.fillStyle = '#e5e8ef';
-  ctx.font = '800 17px Inter,sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('GOVIND GRAPHICS', c.width / 2, c.height / 2 + 46);
-  return c.toDataURL('image/png');
-}
-
-function makeLidWall(thumbCut = false) {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 128;
-  const ctx = c.getContext('2d');
-  drawGeoTex(ctx, c.width, c.height);
-  if (thumbCut) {
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.arc(c.width / 2, c.height, 26, Math.PI, 0);
-    ctx.fill();
-  }
-  return c.toDataURL('image/png');
-}
-
-function makeBaseLong() {
-  const c = document.createElement('canvas');
-  c.width = 768; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#222429';
-  ctx.fillRect(0, 0, c.width, c.height);
-
+function drawFiligreeBand(ctx, x, y, w, h) {
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(240, 0); ctx.lineTo(0, 256); ctx.closePath();
-  ctx.moveTo(768, 0); ctx.lineTo(528, 0); ctx.lineTo(768, 256); ctx.closePath();
+  ctx.rect(x, y, w, h);
   ctx.clip();
-  drawGeoTex(ctx, c.width, c.height);
+  ctx.fillStyle = '#25272c';
+  ctx.fillRect(x, y, w, h);
+
+  ctx.strokeStyle = 'rgba(216,220,228,.45)';
+  ctx.lineWidth = 1.6;
+  const cell = 72;
+  for (let py = y - cell; py < y + h + cell; py += cell) {
+    for (let px = x - cell; px < x + w + cell; px += cell) {
+      ctx.strokeRect(px + 6, py + 6, cell - 12, cell - 12);
+      ctx.beginPath();
+      ctx.moveTo(px + 6, py + 6); ctx.lineTo(px + cell - 6, py + cell - 6);
+      ctx.moveTo(px + cell - 6, py + 6); ctx.lineTo(px + 6, py + cell - 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px + cell / 2, py + cell / 2, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      drawGGLogo(ctx, px + cell / 2, py + cell / 2, .25, 'rgba(222,226,235,.55)');
+    }
+  }
   ctx.restore();
-
-  ctx.fillStyle = '#222429';
-  ctx.beginPath();
-  ctx.ellipse(c.width / 2, c.height * .56, 130, 74, 0, 0, Math.PI * 2);
-  ctx.fill();
-  drawGGMark(ctx, c.width / 2, c.height * .48, 1.05, '#eef1f6');
-  ctx.fillStyle = '#cfd4de';
-  ctx.font = '700 15px Inter,sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('GOVIND GRAPHICS', c.width / 2, c.height * .76);
-  return c.toDataURL('image/png');
 }
 
-function makeBaseShort() {
+function makeTopLidTex() {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 256;
+  c.width = 900; c.height = 560;
   const ctx = c.getContext('2d');
-  drawGeoTex(ctx, c.width, c.height);
-  ctx.fillStyle = 'rgba(34,36,41,.92)';
-  ctx.beginPath();
-  ctx.ellipse(c.width / 2, c.height * .55, 110, 76, 0, 0, Math.PI * 2);
-  ctx.fill();
-  drawGGMark(ctx, c.width / 2, c.height * .52, 1.05, '#eef1f6');
+  drawFiligreeBand(ctx, 0, 0, c.width, c.height);
+
+  // Center dark panel matching TOP VIEW (LID)
+  ctx.fillStyle = '#24262b';
+  ctx.fillRect(255, 108, 390, 344);
+  ctx.strokeStyle = 'rgba(224,228,236,.52)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(255, 108, 390, 344);
+
+  drawGGLogo(ctx, c.width / 2, c.height / 2 - 22, 1.85, '#eef1f6');
+  ctx.fillStyle = '#d9dee8';
+  ctx.font = '800 24px Inter,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GOVIND GRAPHICS', c.width / 2, c.height / 2 + 86);
   return c.toDataURL('image/png');
 }
 
-function cuboid(el, w, h, d, faces, transparent = false) {
+function makeBottomTex() {
+  const c = document.createElement('canvas');
+  c.width = 900; c.height = 560;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2a2c31';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = 'rgba(255,255,255,.12)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+  return c.toDataURL('image/png');
+}
+
+function makeLongSideTex(mode) {
+  const c = document.createElement('canvas');
+  c.width = 900; c.height = 330;
+  const ctx = c.getContext('2d');
+  const lidH = 92;
+
+  // Lid overhang band
+  drawFiligreeBand(ctx, 0, 0, c.width, lidH);
+  ctx.fillStyle = '#121316';
+  ctx.fillRect(0, lidH - 2, c.width, 4);
+
+  // Base body with geometric side panels
+  ctx.fillStyle = '#24262b';
+  ctx.fillRect(0, lidH, c.width, c.height - lidH);
+  drawFiligreeBand(ctx, 0, lidH, 235, c.height - lidH);
+  drawFiligreeBand(ctx, c.width - 235, lidH, 235, c.height - lidH);
+
+  ctx.strokeStyle = 'rgba(222,226,236,.48)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(235, lidH + 10, c.width - 470, c.height - lidH - 20);
+
+  if (mode === 'back') {
+    drawGGLogo(ctx, c.width / 2, lidH + 92, 1.15, '#eef1f6');
+    ctx.fillStyle = '#d6dbe4';
+    ctx.font = '800 19px Inter,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GOVIND GRAPHICS', c.width / 2, lidH + 166);
+  }
+  return c.toDataURL('image/png');
+}
+
+function makeShortSideTex(mode) {
+  const c = document.createElement('canvas');
+  c.width = 560; c.height = 330;
+  const ctx = c.getContext('2d');
+  const lidH = 92;
+
+  if (mode === 'left') {
+    // Lid flap with semi-circle thumb cut (LEFT SHORT SIDE)
+    ctx.fillStyle = '#292b30';
+    ctx.fillRect(0, 0, c.width, lidH);
+    ctx.fillStyle = '#121316';
+    ctx.beginPath();
+    ctx.arc(c.width / 2, lidH, 32, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(0, lidH - 2, c.width, 4);
+
+    // Matte base + 10.5 / 7.5 barcode label
+    ctx.fillStyle = '#26282d';
+    ctx.fillRect(0, lidH, c.width, c.height - lidH);
+
+    const lx = 48, ly = 138, lw = 250, lh = 128;
+    ctx.fillStyle = '#1d1f24';
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeStyle = '#eef1f6';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    // Barcode strip
+    ctx.fillStyle = '#eef1f6';
+    ctx.fillRect(lx + 10, ly + 10, 38, lh - 20);
+    ctx.fillStyle = '#16181c';
+    for (let bx = lx + 14; bx < lx + 44; bx += 4) {
+      ctx.fillRect(bx, ly + 14, bx % 8 === 0 ? 2 : 1, lh - 28);
+    }
+
+    ctx.fillStyle = '#eef1f6';
+    ctx.font = '800 24px Inter,sans-serif';
+    ctx.fillText('10.5', lx + 60, ly + 52);
+    ctx.font = '500 21px Inter,sans-serif';
+    ctx.fillText('7.5', lx + 62, ly + 86);
+
+    ctx.strokeStyle = 'rgba(238,241,246,.55)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(lx + 118, ly + 28, 92, 54);
+    ctx.beginPath();
+    ctx.moveTo(lx + 118, ly + 55); ctx.lineTo(lx + 210, ly + 55);
+    ctx.moveTo(lx + 148, ly + 28); ctx.lineTo(lx + 148, ly + 82);
+    ctx.moveTo(lx + 178, ly + 28); ctx.lineTo(lx + 178, ly + 82);
+    ctx.stroke();
+
+    ctx.fillStyle = '#eef1f6';
+    ctx.fillRect(lx + 218, ly + 28, 22, 22);
+  } else {
+    // RIGHT SHORT SIDE
+    drawFiligreeBand(ctx, 0, 0, c.width, lidH);
+    ctx.fillStyle = '#121316';
+    ctx.fillRect(0, lidH - 2, c.width, 4);
+
+    drawFiligreeBand(ctx, 0, lidH, c.width, c.height - lidH);
+    ctx.fillStyle = '#24262b';
+    ctx.fillRect(104, lidH + 12, c.width - 208, c.height - lidH - 24);
+    ctx.strokeStyle = 'rgba(222,226,236,.48)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(104, lidH + 12, c.width - 208, c.height - lidH - 24);
+
+    drawGGLogo(ctx, c.width / 2, lidH + 92, 1.15, '#eef1f6');
+    ctx.fillStyle = '#d6dbe4';
+    ctx.font = '800 18px Inter,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GOVIND GRAPHICS', c.width / 2, lidH + 166);
+  }
+  return c.toDataURL('image/png');
+}
+
+function cuboid(el, w, h, d, faces, extraStyle = '') {
   const spec = {
     front:  [w, h, `translateZ(${d/2}px)`],
     back:   [w, h, `rotateY(180deg) translateZ(${d/2}px)`],
@@ -367,36 +438,32 @@ function cuboid(el, w, h, d, faces, transparent = false) {
     const f = document.createElement('div');
     f.className = 'face';
     if (url) f.style.backgroundImage = `url("${url}")`;
-    if (transparent) f.style.backgroundColor = 'transparent';
-    f.style.cssText += `;width:${fw}px;height:${fh}px;left:${-fw/2}px;top:${-fh/2}px;transform:${t}`;
+    f.style.cssText += `;width:${fw}px;height:${fh}px;left:${-fw/2}px;top:${-fh/2}px;transform:${t};${extraStyle}`;
     el.append(f);
   }
 }
 
-// Glowing pedestal plate
-cuboid($('plate'), 210, 18, 210, {front:'', back:'', left:'', right:'', top:'', bottom:''});
-
-// 3D two-part shoebox
-const longTex = makeBaseLong();
-const shortTex = makeBaseShort();
-cuboid($('base'), 246, 102, 162, {
-  front: longTex,
-  back: longTex,
-  right: shortTex,
-  left: shortTex,
-  bottom: ''
+// Horizontal glass slab underneath the shoebox
+cuboid($('plate'), 230, 18, 230, {
+  front: '', back: '', left: '', right: '', top: '', bottom: ''
 });
 
-const lidLong = makeLidWall(false);
-const lidRight = makeLidWall(true);
-cuboid($('lid'), 256, 36, 172, {
-  top: makeLidTop(),
-  front: lidLong,
-  back: lidLong,
-  right: lidRight,
-  left: lidLong
-}, true);
-$('lid').style.transform = 'translateY(-40px)';
+// 6-side shoebox matching specification image
+const frontTex = makeLongSideTex('front');
+const backTex  = makeLongSideTex('back');
+const leftTex  = makeShortSideTex('left');
+const rightTex = makeShortSideTex('right');
+const topTex   = makeTopLidTex();
+const botTex   = makeBottomTex();
+
+cuboid($('base'), 266, 122, 166, {
+  front: frontTex,
+  back: backTex,
+  left: leftTex,
+  right: rightTex,
+  top: topTex,
+  bottom: botTex
+});
 
 // Drag & keyboard rotation
 let rx = -20, ry = -34, dragging = false, sx = 0, sy = 0;
@@ -424,7 +491,7 @@ stage.addEventListener('keydown', e => {
   applyRot();
 });
 
-// Project card artwork matching Screenshot 2027-01-01 192552.jpg
+// Project card artwork
 function makeCardArt(type) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
@@ -455,24 +522,20 @@ function makeCardArt(type) {
   g.addColorStop(0, '#d8dce2'); g.addColorStop(1, '#c3c8d0');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
 
-  // Soft shadow oval
   ctx.fillStyle = 'rgba(24,28,36,.18)';
   ctx.beginPath();
   ctx.ellipse(274, 344, 122, 42, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const drawIsoBox = (topCol, leftCol, rightCol, label) => {
-    // Top
     ctx.fillStyle = topCol;
     ctx.beginPath();
     ctx.moveTo(256, 152); ctx.lineTo(396, 224); ctx.lineTo(256, 296); ctx.lineTo(116, 224);
     ctx.closePath(); ctx.fill();
-    // Left
     ctx.fillStyle = leftCol;
     ctx.beginPath();
     ctx.moveTo(116, 224); ctx.lineTo(256, 296); ctx.lineTo(256, 384); ctx.lineTo(116, 312);
     ctx.closePath(); ctx.fill();
-    // Right
     ctx.fillStyle = rightCol;
     ctx.beginPath();
     ctx.moveTo(256, 296); ctx.lineTo(396, 224); ctx.lineTo(396, 312); ctx.lineTo(256, 384);
@@ -524,7 +587,6 @@ projects.forEach(p => {
   grid.append(btn);
 });
 
-// Active nav state
 const links = [...document.querySelectorAll('#navList a')];
 const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 const obs = new IntersectionObserver(entries => {
